@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JARVIS</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body,html {
+height: 100%;
+background: #000;
+color: #d0d0d0;
+font-family: 'Orbitron', monospace;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.header {
+background: #222;
+padding: 20px;
+font-size: 28px;
+font-weight: 700;
+text-align: center;
+text-transform: uppercase;
+letter-spacing: 3px;
+color: #eee;
+border-bottom: 1px solid #444;
+}
+.status {
+background: #1a1a1a;
+padding: 10px;
+font-size: 12px;
+color: #aaa;
+text-align: center;
+border-bottom: 1px solid #444;
+}
+.chat-container {
+flex: 1;
+overflow-y: auto;
+padding: 20px;
+display: flex;
+flex-direction: column;
+gap: 15px;
+background: #111;
+border-radius: 12px;
+margin: 10px;
+}
+.message {
+max-width: 70%;
+padding: 15px 20px;
+border-radius: 18px;
+font-size: 16px;
+line-height: 1.3;
+display: flex;
+align-items: center;
+white-space: pre-wrap;
+}
+.user-message {
+align-self: flex-end;
+background: #333;
+color: #eee;
+font-weight: 700;
+gap: 8px;
+}
+.jarvis-message {
+align-self: flex-start;
+background: #ccc;
+color: #111;
+font-weight: 600;
+gap: 10px;
+}
+.emoji {
+font-size: 20px;
+}
+.thinking-message {
+background: #444;
+color: #aaa;
+font-style: italic;
+padding: 15px 20px;
+border-radius: 18px;
+font-size: 15px;
+align-self: flex-start;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+.fadeOut {
+animation: fadeOut 0.5s ease forwards;
+}
+@keyframes fadeOut {
+from{opacity:1;}
+to{opacity:0;}
+}
+.input-area {
+background: #111;
+padding: 15px 10px;
+border-top: 2px solid #666;
+display: flex;
+gap: 12px;
+align-items: center;
+}
+#userInput {
+flex-grow: 1;
+background: #121212;
+border: 2px solid #444;
+color: #ddd;
+border-radius: 30px;
+padding: 12px 18px;
+font-size: 16px;
+font-family: 'Orbitron', monospace;
+outline-offset: -2px;
+}
+#userInput:focus {
+border-color: #999;
+box-shadow: 0 0 7px #999;
+outline: none;
+}
+.icon-button {
+cursor: pointer;
+background: #222;
+border-radius: 12px;
+width: 44px;
+height: 44px;
+display: flex;
+justify-content: center;
+align-items: center;
+flex-shrink: 0;
+transition: background-color 0.3s ease, transform 0.2s;
+}
+.icon-button:hover {
+background: #444;
+transform: scale(1.1);
+}
+.icon-button svg {
+fill: #ddd;
+width: 26px;
+height: 26px;
+}
+.settings-btn {
+position: fixed;
+top: 20px;
+right: 20px;
+width: 48px;
+height: 48px;
+background: #222;
+border: 2px solid #555;
+border-radius: 50%;
+color: #ddd;
+font-size: 28px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 0 15px #444;
+transition: all 0.3s ease;
+z-index: 10000;
+}
+.settings-btn:hover {
+box-shadow: 0 0 30px #0cf;
+transform: scale(1.15) rotate(15deg);
+}
+.modal {
+display: none;
+position: fixed;
+z-index: 10100;
+top: 0; left: 0; width: 100vw; height: 100vh;
+background: rgba(20,20,20,0.96);
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.modal-content {
+background: #222;
+color: #ddd;
+padding: 30px;
+border-radius: 14px;
+width: 92%;
+max-width: 520px;
+box-shadow: 0 0 25px #0cf;
+font-family: 'Orbitron', monospace;
+position: relative;
+}
+.close {
+background: transparent;
+border: none;
+color: #0cf;
+font-size: 30px;
+position: absolute;
+top: 15px;
+right: 15px;
+cursor: pointer;
+}
+.close:hover {
+color: #fff;
+}
+.modal-header {
+font-size: 28px;
+font-weight: 700;
+text-align: center;
+color: #0cf;
+margin-bottom: 25px;
+}
+.form-group {
+margin-bottom: 20px;
+}
+.form-group label {
+display: block;
+font-size: 18px;
+margin-bottom: 8px;
+color: #0af;
+}
+.form-group input {
+width: 100%;
+font-family: 'Orbitron', monospace;
+font-size: 18px;
+padding: 12px 15px;
+border-radius: 30px;
+background: #121212;
+color: #ddd;
+border: 2px solid #0cf;
+outline-offset: -2px;
+}
+.form-group input:focus {
+box-shadow: 0 0 14px #0cf;
+outline: none;
+}
+.btn-save {
+background: #0cf;
+color: #121212;
+font-weight: 700;
+font-size: 20px;
+border: none;
+padding: 18px;
+width: 100%;
+border-radius: 30px;
+cursor: pointer;
+transition: all 0.3s ease;
+user-select:none;
+}
+.btn-save:hover {
+background: #19f;
+box-shadow: 0 0 20px #19f;
+}
+.status-message {
+margin-top: 12px;
+font-size: 15px;
+text-align: center;
+}
+.status-message.error {
+color: #f55;
+}
+.status-message.success {
+color: #6f6;
+}
+#arcContainer {
+position: fixed;
+inset: 0;
+background: black;
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 99999;
+opacity: 1;
+transition: opacity 1s ease;
+}
+#arcSvg {
+width: 220px;
+height: 220px;
+animation: rotate 5s linear infinite;
+filter: drop-shadow(0 0 15px #0cf);
+}
+@keyframes rotate {
+from { transform: rotate(0deg);}
+to { transform: rotate(360deg);}
+}
+</style>
+</head>
+<body>
+<div id="arcContainer" aria-label="Arc reactor loading animation" role="img">
+<svg id="arcSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<circle cx="100" cy="100" r="90" fill="none" stroke="#0cf" stroke-width="12" stroke-dasharray="18 18" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="60" fill="none" stroke="#06a" stroke-width="10" stroke-dasharray="12 12" stroke-linecap="round" transform="rotate(45 100 100)"/>
+<circle cx="100" cy="100" r="40" fill="none" stroke="#0cf" stroke-width="8" stroke-dasharray="8 8" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="20" fill="none" stroke="#009" stroke-width="5" stroke-dasharray="4 4" stroke-linecap="round" transform="rotate(-45 100 100)"/>
+<circle cx="100" cy="100" r="8" fill="#0cf"/>
+</svg>
+</div>
+<div class="header" role="banner">JARVIS</div>
+<div class="status" aria-live="polite">● All Systems Operational</div>
+<div class="chat-container" id="chatContainer" aria-live="polite" aria-label="Chat messages area" hidden>
+<div class="message jarvis-message">Greetings, how may I assist you?</div>
+</div>
+<div class="input-area" hidden id="inputArea">
+<input id="userInput" type="text" aria-label="Message input" placeholder="Ask Jarvis anything..." autocomplete="off" />
+<div class="icon-button" role="button" aria-label="Send" tabindex="0" onclick="sendMessage()" onkeypress="if(event.key==='Enter') sendMessage()">
+<svg viewBox="0 0 24 24" fill="none">
+<polygon points="12 2 12 22 4 12" fill="#ddd"/>
+</svg>
+</div>
+<div class="icon-button" role="button" aria-label="Voice input" tabindex="0" onclick="startVoice()" onkeypress="if(event.key==='Enter') startVoice()">
+<svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="none">
+<rect x="12" y="5" width="8" height="14" rx="4" fill="#ddd"/>
+<path d="M10 17a6 6 0 0 0 12 0" stroke="#ddd" stroke-width="2" fill="none"/>
+<rect x="15" y="25" width="2" height="6" rx="1" fill="#ddd"/>
+<rect x="12" y="28" width="8" height="2" rx="1" fill="#ddd"/>
+<path d="M8 17v1a8 8 0 0 0 16 0v-1" stroke="#ddd" stroke-width="2" fill="none"/>
+</svg>
+</div>
+<div class="icon-button" role="button" aria-label="Clear chat" tabindex="0" onclick="clearChat()" onkeypress="if(event.key==='Enter') clearChat()" style="background:#660000;">
+<svg viewBox="0 0 48 48" width="26" height="26" fill="none">
+<rect x="4" y="4" width="32" height="24" rx="3" stroke="#ddd" stroke-width="3.5" fill="none"/>
+<polygon points="15,28 8,39 18,31" fill="#ddd" stroke="#ddd" stroke-width="2"/>
+<rect x="37" y="25" width="11" height="13" rx="2" stroke="#ddd" stroke-width="3" fill="#fff"/>
+<rect x="39" y="27" width="7" height="8" rx="1" fill="#ddd"/>
+<rect x="41.25" y="23" width="3.5" height="3" rx="1" fill="#ddd"/>
+<line x1="10" y1="12" x2="28" y2="12" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<line x1="10" y1="18" x2="24" y2="18" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</div>
+</div>
+<button class="settings-btn" aria-label="Open Settings" tabindex="0" title="Admin Settings" onclick="openSettings()" onkeypress="if(event.key==='Enter') openSettings()">⚙️</button>
+<div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+<div class="modal-content">
+<button class="close" aria-label="Close Settings" onclick="closeSettings()">&times;</button>
+<h2 id="modalTitle" class="modal-header">⚙️ ADMIN SETTINGS</h2>
+<div class="form-group">
+<label for="adminPassword">Admin Password:</label>
+<input type="password" id="adminPassword" autocomplete="off" placeholder="Enter password" />
+</div>
+<!-- Removed API URL input field as requested -->
+<button class="btn-save" onclick="saveSettings()">SAVE & APPLY</button>
+<div id="statusMessage" role="alert" aria-live="assertive"></div>
+</div>
+</div>
+<script>
+let n8nWebhookURL = localStorage.getItem('replitApiURL') || '';
+const ADMIN_PASSWORD = 'jarvis2025';
+let thinkingDiv = null;
+let qaCache = JSON.parse(localStorage.getItem('qaCache') || '{}');
+const knowledge = {
+"hi":"Hello! How can I help you today?","hello":"Hi! How may I assist you?","hey":"Hey! What do you need?","good morning":"Good morning! Hope you have a great day!","greetings":"Greetings! I am Jarvis, your AI assistant.","who are you":"I am Jarvis, your AI assistant.","what is your purpose":"To help you answer questions and assist with tasks.","capital of india":"New Delhi.","prime minister of india":"Narendra Modi.","current prime minister of india":"Narendra Modi.","who wrote harry potter":"J.K. Rowling.","tallest mountain in the world":"Mount Everest.","largest ocean":"Pacific Ocean.","who discovered gravity":"Isaac Newton.","who painted mona lisa":"Leonardo da Vinci.","smallest country in the world":"Vatican City.","fastest land animal":"Cheetah.","who invented telephone":"Alexander Graham Bell.","human heart":"An organ that pumps blood throughout the body.","longest river in the world":"Nile River.","father of computers":"Charles Babbage.","what is water made of":"Hydrogen and Oxygen (H2O).","unit of power":"Watt (W).","what is photosynthesis":"Process by which plants make food using sunlight.","speed of light":"Approximately 3 × 10^8 m/s.","what is gravity":"Force that pulls objects toward each other.","what is a black hole":"A region in space with gravity so strong that nothing can escape.","formula of force":"Force = Mass × Acceleration (F = ma).","what is energy":"The ability to do work.","what are atoms":"Building blocks of matter.","what is the human brain":"The control center of the body.","what is evaporation":"When liquid turns into gas.","what is condensation":"When gas turns into liquid.","what is a chemical reaction":"When substances change into new substances.","newton's first law":"An object at rest stays at rest unless acted on by a force.","newton's second law":"Force = Mass × Acceleration.","newton's third law":"Every action has an equal and opposite reaction.","what is electricity":"Flow of electric charge.","what is magnetism":"Force of attraction or repulsion between objects.","what is sound":"Vibration that travels through air or other mediums.","what is light":"Electromagnetic radiation visible to the human eye.","2 + 2":"4","12 × 12":"144","12 x 12":"144","100 ÷ 5":"20","100 / 5":"20","square of 9":"81","square root of 81":"9","15% of 200":"30","formula for area of square":"Side × Side","formula for area of rectangle":"Length × Width","formula for area of triangle":"½ × Base × Height","formula for circumference of circle":"2 × π × Radius","formula for area of circle":"π × Radius^2","pythagoras theorem":"In a right triangle: a² + b² = c²","prime number":"A number greater than 1 with no divisors other than 1 and itself.","composite number":"A number with more than 2 factors.","integer":"A whole number (positive, negative, or zero).","what is ai":"Artificial Intelligence, machines performing tasks that usually require human intelligence.","what is chatbot":"A program that can talk to humans via text or voice.","who created chatgpt":"OpenAI.","what is internet":"A global network connecting computers worldwide.","what is computer":"A machine that processes data and performs calculations.","what is programming":"Writing instructions for a computer to follow.","what is website":"A collection of web pages on the internet.","what is browser":"Software used to access websites.","what is python":"A programming language.","what is html":"Language used to make web pages.","what is css":"Language used to style web pages.","what is javascript":"Programming language that adds interactivity to websites.","what is api":"Interface that allows software to communicate with other software.","what is cloud computing":"Using internet servers to store and process data.","what is database":"A collection of organized information stored digitally.","how can ai help daily life":"By answering questions, scheduling tasks, and assisting with learning.","how can i study effectively":"Make a plan, take breaks, and revise regularly.","how can i manage time":"Use a timetable and prioritize tasks.","how can i stay motivated":"Set small goals and reward yourself.","how can i reduce stress":"Exercise, meditate, or listen to music.","how can i improve focus":"Avoid distractions and work in short, timed sessions.","what is a habit":"A routine behavior repeated regularly.","how can i build good habits":"Start small and repeat consistently.","what is teamwork":"Working together to achieve a goal.","how can i improve communication":"Listen carefully and speak clearly.","how can i improve memory":"Revise regularly and use mnemonic techniques.","how can i stay healthy":"Eat balanced food, exercise, and sleep well.","how can i manage money":"Save a portion of your allowance or earnings.","how can i learn faster":"Take notes, ask questions, and practice actively.","what is goal setting":"Planning what you want to achieve and by when.","largest planet":"Jupiter.","smallest planet":"Mercury.","hottest planet":"Venus.","coldest planet":"Neptune.","who invented the light bulb":"Thomas Edison.","fastest animal in the sky":"Peregrine Falcon.","how many continents are there":"7.","how many bones are in the human body":"206.","longest bone":"Femur.","shortest bone":"Stapes (in ear).","how many teeth do humans have":"32.","largest organ in the body":"Skin.","main gas in air":"Nitrogen.","main gas humans breathe":"Oxygen.","freezing point of water":"0°C.","boiling point of water":"100°C.","tallest tree":"Redwoods.","speed of sound":"343 m/s.","albert einstein":"Physicist who developed the theory of relativity.","what is dna":"Molecule that carries genetic information."
+};
+
+function addMessage(text, sender) {
+  const container = document.getElementById('chatContainer');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'message ' + (sender === 'user' ? 'user-message' : 'jarvis-message');
+  msgDiv.textContent = text;
+  container.appendChild(msgDiv);
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('userInput');
+  const msg = input.value.trim().toLowerCase();
+  if (!msg) return;
+  addMessage(input.value, 'user');
+  input.value = '';
+  let answer = knowledge[msg];
+  if (!answer) {
+    for (let key in knowledge) {
+      if (msg.includes(key)) {
+        answer = knowledge[key];
+        break;
+      }
+    }
+  }
+  if (answer) {
+    setTimeout(() => {
+      addMessage(answer, 'jarvis');
+      speakResponse(answer);
+    }, 500);
+  } else {
+    if (qaCache[msg]) {
+      setTimeout(() => {
+        addMessage(qaCache[msg], 'jarvis');
+        speakResponse(qaCache[msg]);
+      }, 500);
+    } else {
+      addThinkingMessage();
+      tryN8nFallback(msg);
+    }
+  }
+}
+
+function addThinkingMessage() {
+  if (thinkingDiv) return;
+  thinkingDiv = document.createElement('div');
+  thinkingDiv.className = 'message jarvis-message thinking-message';
+  thinkingDiv.textContent = 'Thinking longer for a better answer...';
+  document.getElementById('chatContainer').appendChild(thinkingDiv);
+  document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
+}
+
+function removeThinkingMessage() {
+  if (!thinkingDiv) return;
+  thinkingDiv.classList.add('fadeOut');
+  setTimeout(() => {
+    thinkingDiv.remove();
+    thinkingDiv = null;
+  }, 500);
+}
+
+async function tryN8nFallback(question) {
+  if (!n8nWebhookURL) {
+    removeThinkingMessage();
+    addMessage("API URL not set. Please set it in settings.", "jarvis");
+    return;
+  }
+  if (qaCache[question]) {
+    removeThinkingMessage();
+    addMessage(qaCache[question], "jarvis");
+    speakResponse(qaCache[question]);
+    return;
+  }
+  try {
+    const response = await fetch(n8nWebhookURL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (data.answer) {
+        removeThinkingMessage();
+        addMessage(data.answer, "jarvis");
+        speakResponse(data.answer);
+        qaCache[question] = data.answer;
+        localStorage.setItem('qaCache', JSON.stringify(qaCache));
+        return;
+      }
+    }
+  } catch (e) {}
+  removeThinkingMessage();
+  addMessage(
+    "That's an interesting question! I might not have the answer right now, but I'm always learning. In the meantime, is there something else I can help you with?",
+    "jarvis"
+  );
+}
+
+function clearChat() {
+  const c = document.getElementById('chatContainer');
+  c.innerHTML = '<div class="message jarvis-message">Chat cleared! How can I help?</div>';
+}
+
+function startVoice() {
+  if (!('webkitSpeechRecognition' in window)) {
+    addMessage('Voice recognition not supported in this browser.', 'jarvis');
+    return;
+  }
+  const recognition = new webkitSpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.continuous = false;
+  recognition.onstart = () => addMessage('Listening...', 'jarvis');
+  recognition.onresult = (e) => {
+    document.getElementById('userInput').value = e.results[0][0].transcript;
+    sendMessage();
+  };
+  recognition.onerror = () => addMessage('Voice recognition error.', 'jarvis');
+  recognition.start();
+}
+
+function speakResponse(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.9;
+    utter.pitch = 0.8;
+    utter.volume = 1;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+document.getElementById('userInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+// Settings modal functions
+const modal = document.getElementById('settingsModal');
+function openSettings() {
+  modal.style.display = 'flex';
+  // Show password field only, no API URL input
+  document.getElementById('adminPassword').value = '';
+  document.getElementById('statusMessage').innerHTML = '';
+}
+
+function closeSettings() {
+  modal.style.display = 'none';
+}
+
+function saveSettings() {
+  const pw = document.getElementById('adminPassword').value.trim();
+  const status = document.getElementById('statusMessage');
+  const builtinApiUrl = "https://bhamzhyaggruggrhzrwd.supabase.co/functions/v1/jarvis-chat";
+
+  if (pw !== ADMIN_PASSWORD) {
+    status.innerHTML = '<span style="color:red;">Incorrect password!</span>';
+    return;
+  }
+
+  // Automatically set the built-in API URL when password is correct
+  localStorage.setItem('replitApiURL', builtinApiUrl);
+  n8nWebhookURL = builtinApiUrl;
+  status.innerHTML = '<span style="color:green;">Settings saved! API URL set automatically.</span>';
+
+  setTimeout(() => closeSettings(), 2000);
+}
+
+window.onclick = e => {
+  if (e.target === modal) closeSettings();
+};
+
+window.onload = () => {
+  const arc = document.getElementById('arcContainer');
+  setTimeout(() => {
+    arc.style.transition = 'opacity 1s ease';
+    arc.style.opacity = 0;
+    setTimeout(() => {
+      arc.style.display = 'none';
+      document.getElementById('chatContainer').hidden = false;
+      document.getElementById('inputArea').hidden = false;
+    }, 1000);
+  }, 3500);
+};
+</script>
+</body>
+</html>
